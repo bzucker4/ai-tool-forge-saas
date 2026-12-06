@@ -1,19 +1,16 @@
 # AI Tool Forge SaaS
 
-## Clerk Auth
-1. Create a Clerk application at https://clerk.com
-2. Add the publishable and secret keys to `.env.local` and Vercel
-3. Sign-up / sign-in buttons are in the header
-4. `/api/generate` is protected — users must be signed in
+## Database (Supabase)
+1. Create a project at supabase.com
+2. Run the SQL in `supabase/schema.sql`
+3. Add `NEXT_PUBLIC_SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` to env
 
-## Free tier
-3 generations per signed-in user (in-memory for now).
+## Clerk Pro Status
+Stripe webhook sets `publicMetadata.isPro = true` on successful checkout.
+The generate route and dashboard read this flag.
+
+## Dashboard
+`/dashboard` shows plan, usage, and recent generations.
 
 ## Environment Variables
-- OPENAI_API_KEY
-- NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY
-- CLERK_SECRET_KEY
-- STRIPE_SECRET_KEY
-- STRIPE_WEBHOOK_SECRET
-- STRIPE_PRICE_ID
-- NEXT_PUBLIC_APP_URL
+See `.env.example`
