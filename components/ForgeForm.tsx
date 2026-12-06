@@ -1,18 +1,28 @@
 'use client';
 
 import { useState } from 'react';
+import { useUser } from '@clerk/nextjs';
+import Link from 'next/link';
 
 export default function ForgeForm() {
+  const { isSignedIn } = useUser();
   const [idea, setIdea] = useState('');
   const [result, setResult] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
+  const [upgradeNeeded, setUpgradeNeeded] = useState(false);
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
+    if (!isSignedIn) {
+      setError('Please sign in to generate.');
+      return;
+    }
+
     setLoading(true);
     setError('');
     setResult('');
+    setUpgradeNeeded(false);
 
     try {
       const res = await fetch('/api/generate', {
@@ -22,6 +32,11 @@ export default function ForgeForm() {
       });
 
       const data = await res.json();
+      if (res.status === 402) {
+        setUpgradeNeeded(true);
+        setError(data.error);
+        return;
+      }
       if (!res.ok) throw new Error(data.error || 'Failed');
       setResult(data.result);
     } catch (err: any) {
@@ -34,10 +49,8 @@ export default function ForgeForm() {
   return (
     <div className="max-w-3xl mx-auto px-4 py-12">
       <div className="text-center mb-10">
-        <h1 className="text-4xl font-bold tracking-tight">AI Tool Forge</h1>
-        <p className="mt-3 text-lg text-neutral-600">
-          Paste a rough idea. Get a clear niche, MVP spec, system prompt, and validation plan.
-        </p>
+        <h2 className="text-3xl font-bold tracking-tight">Forge a new tool</h2>
+        <p className="mt-2 text-neutral-600">Paste a rough idea and get a complete concept.</p>
       </div>
 
       <form onSubmit={handleSubmit} className="space-y-4">
@@ -53,20 +66,30 @@ export default function ForgeForm() {
           disabled={loading || idea.length < 10}
           className="w-full bg-black text-white py-4 rounded-xl font-medium text-lg disabled:opacity-50 disabled:cursor-not-allowed hover:bg-neutral-800 transition"
         >
-          {loading ? 'Forging your tool...' : 'Forge My AI Tool'}
+          {loading ? 'Forging...' : 'Forge My AI Tool'}
         </button>
       </form>
 
       {error && (
-        <div className="mt-6 p-4 bg-red-50 text-red-700 rounded-xl">{error}</div>
+        <div className="mt-6 p-4 bg-red-50 text-red-700 rounded-xl">
+          {error}
+          {upgradeNeeded && (
+            <Link href="/upgrade" className="block mt-3 font-medium underline">
+              Upgrade to Pro →
+            </Link>
+          )}
+        </div>
       )}
 
       {result && (
         <div className="mt-10 p-6 bg-white border border-neutral-200 rounded-2xl shadow-sm">
-          <h2 className="text-xl font-semibold mb-4">Your Forged Concept</h2>
+          <h3 className="text-xl font-semibold mb-4">Your Forged Concept</h3>
           <div className="prose prose-neutral max-w-none whitespace-pre-wrap text-sm leading-relaxed">
             {result}
           </div>
+          <Link href="/dashboard" className="mt-6 inline-block text-sm underline">
+            View in dashboard →
+          </Link>
         </div>
       )}
     </div>
