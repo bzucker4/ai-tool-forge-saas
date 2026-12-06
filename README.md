@@ -1,16 +1,23 @@
 # AI Tool Forge SaaS
 
-## Database (Supabase)
-1. Create a project at supabase.com
-2. Run the SQL in `supabase/schema.sql`
-3. Add `NEXT_PUBLIC_SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` to env
+## Email Receipts (Resend)
+1. Create an account at resend.com
+2. Add `RESEND_API_KEY`
+3. Update the `from` address in `lib/email.ts` to a verified domain
 
-## Clerk Pro Status
-Stripe webhook sets `publicMetadata.isPro = true` on successful checkout.
-The generate route and dashboard read this flag.
+Emails sent:
+- Generation receipt
+- Pro welcome
 
-## Dashboard
-`/dashboard` shows plan, usage, and recent generations.
+## Analytics
+Events are stored in the `events` table:
+- generation
+- limit_reached
+- upgraded_to_pro
 
-## Environment Variables
-See `.env.example`
+## Empty States
+Dashboard shows a clear empty state with a CTA when there are no generations.
+
+## Setup
+See previous sections for Clerk, Supabase, Stripe.
+Run the updated `supabase/schema.sql`.

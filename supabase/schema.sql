@@ -14,6 +14,14 @@ create table if not exists generations (
   created_at timestamptz default now()
 );
 
--- Enable RLS if desired (service role bypasses it)
+create table if not exists events (
+  id uuid primary key default gen_random_uuid(),
+  user_id text,
+  event text not null,
+  metadata jsonb,
+  created_at timestamptz default now()
+);
+
 alter table usage enable row level security;
 alter table generations enable row level security;
+alter table events enable row level security;

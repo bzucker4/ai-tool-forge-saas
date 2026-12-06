@@ -1,6 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server';
 import Stripe from 'stripe';
 import { clerkClient } from '@clerk/nextjs/server';
+import { sendProWelcomeEmail } from '@/lib/email';
+import { trackEvent } from '@/lib/analytics';
 
 const stripe = new Stripe(process.env.STRIPE_SECRET_KEY || '', { apiVersion: '2024-06-20' });
 
@@ -23,11 +25,13 @@ export async function POST(req: NextRequest) {
       await clerkClient.users.updateUserMetadata(userId, {
         publicMetadata: { isPro: true },
       });
-    }
-  }
 
-  if (event.type === 'customer.subscription.deleted') {
-    // Optionally revoke Pro status
+      const user = await clerkClient.users.getUser(userId);
+      const email = user.emailAddresses[0]?.emailAddress;
+      if (email) sendProWelcomeEmail(email).catch(() => {});
+
+      await trackEvent(userId, 'upgraded_to_pro');
+    }
   }
 
   return NextResponse.json({ received: true });

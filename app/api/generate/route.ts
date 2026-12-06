@@ -2,6 +2,8 @@ import { NextRequest, NextResponse } from 'next/server';
 import { auth, clerkClient } from '@clerk/nextjs/server';
 import { SYSTEM_PROMPT, buildUserPrompt } from '@/lib/prompts';
 import { getUsage, incrementUsage, FREE_LIMIT, saveGeneration } from '@/lib/usage';
+import { sendReceiptEmail } from '@/lib/email';
+import { trackEvent } from '@/lib/analytics';
 
 export async function POST(req: NextRequest) {
   try {
@@ -15,13 +17,14 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: 'Please provide a clearer idea' }, { status: 400 });
     }
 
-    // Check Pro status from Clerk public metadata
     const user = await clerkClient.users.getUser(userId);
     const isPro = user.publicMetadata?.isPro === true;
+    const email = user.emailAddresses[0]?.emailAddress;
 
     const used = await getUsage(userId);
 
     if (!isPro && used >= FREE_LIMIT) {
+      await trackEvent(userId, 'limit_reached');
       return NextResponse.json({
         error: 'Free limit reached. Upgrade to Pro for unlimited generations.',
         upgrade: true
@@ -49,6 +52,11 @@ export async function POST(req: NextRequest) {
 
     if (!isPro) await incrementUsage(userId);
     await saveGeneration(userId, idea, result);
+    await trackEvent(userId, 'generation', { isPro, ideaLength: idea.length });
+
+    if (email) {
+      sendReceiptEmail(email, idea).catch(() => {});
+    }
 
     return NextResponse.json({ 
       result, 

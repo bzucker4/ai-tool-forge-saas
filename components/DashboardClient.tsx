@@ -30,7 +30,6 @@ export default function DashboardClient({
     if (searchParams.get('success') === 'true') {
       setToast('Welcome to Pro! Unlimited generations unlocked.');
       setTimeout(() => setToast(''), 5000);
-      // Clean URL
       window.history.replaceState({}, '', '/dashboard');
     }
   }, [searchParams]);
@@ -102,61 +101,57 @@ export default function DashboardClient({
       )}
 
       <h2 className="text-xl font-semibold mb-4">Recent Generations</h2>
-      <div className="space-y-3">
-        {generations.length === 0 && (
-          <p className="text-neutral-500">No generations yet. <Link href="/#forge" className="underline">Create one</Link></p>
-        )}
-        {generations.map((g) => (
-          <div key={g.id} className="p-4 bg-white border rounded-xl flex justify-between items-start gap-4">
-            <div className="flex-1 min-w-0">
-              <p className="text-xs text-neutral-500">{new Date(g.created_at).toLocaleString()}</p>
-              <p className="font-medium mt-1 truncate">{g.idea}</p>
+
+      {generations.length === 0 ? (
+        <div className="text-center py-16 border-2 border-dashed rounded-2xl">
+          <p className="text-4xl mb-4">✨</p>
+          <h3 className="text-lg font-medium">No generations yet</h3>
+          <p className="mt-2 text-neutral-500 max-w-sm mx-auto">
+            Your forged concepts will appear here. Start with a rough idea and get a full spec in seconds.
+          </p>
+          <Link
+            href="/#forge"
+            className="mt-6 inline-block bg-black text-white px-6 py-3 rounded-xl font-medium"
+          >
+            Forge your first tool
+          </Link>
+        </div>
+      ) : (
+        <div className="space-y-3">
+          {generations.map((g) => (
+            <div key={g.id} className="p-4 bg-white border rounded-xl flex justify-between items-start gap-4">
+              <div className="flex-1 min-w-0">
+                <p className="text-xs text-neutral-500">{new Date(g.created_at).toLocaleString()}</p>
+                <p className="font-medium mt-1 truncate">{g.idea}</p>
+              </div>
+              <div className="flex gap-2 shrink-0">
+                <button onClick={() => copyToClipboard(g.result)} className="text-sm px-3 py-1.5 border rounded-lg hover:bg-neutral-50">
+                  Copy
+                </button>
+                <button onClick={() => downloadResult(g)} className="text-sm px-3 py-1.5 border rounded-lg hover:bg-neutral-50">
+                  Download
+                </button>
+                <button onClick={() => setSelected(g)} className="text-sm px-3 py-1.5 border rounded-lg hover:bg-neutral-50">
+                  View
+                </button>
+              </div>
             </div>
-            <div className="flex gap-2 shrink-0">
-              <button
-                onClick={() => copyToClipboard(g.result)}
-                className="text-sm px-3 py-1.5 border rounded-lg hover:bg-neutral-50"
-              >
-                Copy
-              </button>
-              <button
-                onClick={() => downloadResult(g)}
-                className="text-sm px-3 py-1.5 border rounded-lg hover:bg-neutral-50"
-              >
-                Download
-              </button>
-              <button
-                onClick={() => setSelected(g)}
-                className="text-sm px-3 py-1.5 border rounded-lg hover:bg-neutral-50"
-              >
-                View
-              </button>
-            </div>
-          </div>
-        ))}
-      </div>
+          ))}
+        </div>
+      )}
 
       {selected && (
         <div className="fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50" onClick={() => setSelected(null)}>
-          <div
-            className="bg-white rounded-2xl max-w-3xl w-full max-h-[85vh] overflow-hidden flex flex-col"
-            onClick={(e) => e.stopPropagation()}
-          >
+          <div className="bg-white rounded-2xl max-w-3xl w-full max-h-[85vh] overflow-hidden flex flex-col" onClick={(e) => e.stopPropagation()}>
             <div className="p-6 border-b flex justify-between items-center">
               <div>
                 <p className="text-xs text-neutral-500">{new Date(selected.created_at).toLocaleString()}</p>
                 <h3 className="font-semibold mt-1">Full Result</h3>
               </div>
               <div className="flex gap-2">
-                <button onClick={() => copyToClipboard(selected.result)} className="text-sm px-3 py-1.5 border rounded-lg">
-                  Copy
-                </button>
-                <button onClick={() => downloadResult(selected)} className="text-sm px-3 py-1.5 border rounded-lg">
-                  Download
-                </button>
-                <button onClick={() => setSelected(null)} className="text-neutral-400 hover:text-black text-xl px-2">
-                  ×
-                </button>
+                <button onClick={() => copyToClipboard(selected.result)} className="text-sm px-3 py-1.5 border rounded-lg">Copy</button>
+                <button onClick={() => downloadResult(selected)} className="text-sm px-3 py-1.5 border rounded-lg">Download</button>
+                <button onClick={() => setSelected(null)} className="text-neutral-400 hover:text-black text-xl px-2">×</button>
               </div>
             </div>
             <div className="p-6 overflow-y-auto">
