@@ -3,6 +3,7 @@ import { redirect } from 'next/navigation';
 import { getGenerations, getUsage, FREE_LIMIT } from '@/lib/usage';
 import DashboardClient from '@/components/DashboardClient';
 import Link from 'next/link';
+import { Suspense } from 'react';
 
 export default async function Dashboard() {
   const { userId } = auth();
@@ -23,12 +24,14 @@ export default async function Dashboard() {
         </div>
       </div>
 
-      <DashboardClient
-        isPro={isPro}
-        usage={usage}
-        freeLimit={FREE_LIMIT}
-        generations={generations}
-      />
+      <Suspense fallback={<div>Loading...</div>}>
+        <DashboardClient
+          isPro={isPro}
+          usage={usage}
+          freeLimit={FREE_LIMIT}
+          generations={generations}
+        />
+      </Suspense>
     </div>
   );
 }

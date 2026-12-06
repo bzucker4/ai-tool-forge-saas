@@ -11,6 +11,26 @@ export default function ForgeForm() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [upgradeNeeded, setUpgradeNeeded] = useState(false);
+  const [toast, setToast] = useState('');
+
+  function copyResult() {
+    navigator.clipboard.writeText(result);
+    setToast('Copied to clipboard');
+    setTimeout(() => setToast(''), 2000);
+  }
+
+  function downloadResult() {
+    const content = `# AI Tool Concept\n\n## Idea\n${idea}\n\n## Result\n${result}`;
+    const blob = new Blob([content], { type: 'text/markdown' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'ai-tool-forge-result.md';
+    a.click();
+    URL.revokeObjectURL(url);
+    setToast('Downloaded');
+    setTimeout(() => setToast(''), 2000);
+  }
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -47,7 +67,13 @@ export default function ForgeForm() {
   }
 
   return (
-    <div className="max-w-3xl mx-auto px-4 py-12">
+    <div className="max-w-3xl mx-auto px-4 py-12 relative">
+      {toast && (
+        <div className="fixed top-4 right-4 bg-black text-white px-4 py-3 rounded-xl shadow-lg z-50 text-sm">
+          {toast}
+        </div>
+      )}
+
       <div className="text-center mb-10">
         <h2 className="text-3xl font-bold tracking-tight">Forge a new tool</h2>
         <p className="mt-2 text-neutral-600">Paste a rough idea and get a complete concept.</p>
@@ -83,7 +109,17 @@ export default function ForgeForm() {
 
       {result && (
         <div className="mt-10 p-6 bg-white border border-neutral-200 rounded-2xl shadow-sm">
-          <h3 className="text-xl font-semibold mb-4">Your Forged Concept</h3>
+          <div className="flex justify-between items-center mb-4">
+            <h3 className="text-xl font-semibold">Your Forged Concept</h3>
+            <div className="flex gap-2">
+              <button onClick={copyResult} className="text-sm px-3 py-1.5 border rounded-lg hover:bg-neutral-50">
+                Copy
+              </button>
+              <button onClick={downloadResult} className="text-sm px-3 py-1.5 border rounded-lg hover:bg-neutral-50">
+                Download
+              </button>
+            </div>
+          </div>
           <div className="prose prose-neutral max-w-none whitespace-pre-wrap text-sm leading-relaxed">
             {result}
           </div>
