@@ -1,19 +1,26 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { auth } from '@clerk/nextjs/server';
 import { SYSTEM_PROMPT, buildUserPrompt } from '@/lib/prompts';
 import { getUsage, incrementUsage, FREE_LIMIT } from '@/lib/usage';
 
 export async function POST(req: NextRequest) {
   try {
+    const { userId } = auth();
+    if (!userId) {
+      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+    }
+
     const { idea } = await req.json();
     if (!idea || idea.length < 10) {
       return NextResponse.json({ error: 'Please provide a clearer idea' }, { status: 400 });
     }
 
-    // Simple IP-based limit for free tier (replace with real auth)
-    const ip = req.headers.get('x-forwarded-for') || 'anonymous';
-    const used = getUsage(ip);
+    const used = getUsage(userId);
 
-    if (used >= FREE_LIMIT) {
+    // TODO: Check if user is Pro via Clerk public metadata or your DB
+    const isPro = false;
+
+    if (!isPro && used >= FREE_LIMIT) {
       return NextResponse.json({
         error: 'Free limit reached. Upgrade to Pro for unlimited generations.',
         upgrade: true
@@ -39,9 +46,12 @@ export async function POST(req: NextRequest) {
     const data = await response.json();
     const result = data.choices?.[0]?.message?.content || 'No response';
 
-    incrementUsage(ip);
+    if (!isPro) incrementUsage(userId);
 
-    return NextResponse.json({ result, remaining: FREE_LIMIT - used - 1 });
+    return NextResponse.json({ 
+      result, 
+      remaining: isPro ? 'unlimited' : FREE_LIMIT - used - 1 
+    });
   } catch (error) {
     return NextResponse.json({ error: 'Generation failed' }, { status: 500 });
   }

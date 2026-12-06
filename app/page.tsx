@@ -1,10 +1,15 @@
 import ForgeForm from '@/components/ForgeForm';
+import AuthButtons from '@/components/AuthButtons';
 import Link from 'next/link';
 
 export default function Home() {
   return (
     <main className="min-h-screen bg-neutral-50">
-      {/* Hero */}
+      <header className="flex justify-between items-center px-6 py-4 border-b bg-white">
+        <span className="font-bold text-lg">AI Tool Forge</span>
+        <AuthButtons />
+      </header>
+
       <section className="px-4 pt-20 pb-16 text-center">
         <h1 className="text-5xl md:text-6xl font-bold tracking-tight">
           Turn rough ideas into<br />shippable AI tools
@@ -13,13 +18,12 @@ export default function Home() {
           Paste an idea. Get a refined niche, MVP spec, system prompt, and 90-day validation plan — in seconds.
         </p>
         <div className="mt-8">
-          <Link href="#forge" className="inline-block bg-black text-white px-8 py-4 rounded-xl text-lg font-medium hover:bg-neutral-800">
+          <a href="#forge" className="inline-block bg-black text-white px-8 py-4 rounded-xl text-lg font-medium hover:bg-neutral-800">
             Forge Your Tool Free
-          </Link>
+          </a>
         </div>
       </section>
 
-      {/* Features */}
       <section className="px-4 py-16 bg-white border-y">
         <div className="max-w-5xl mx-auto grid md:grid-cols-3 gap-8">
           <div>
@@ -37,12 +41,10 @@ export default function Home() {
         </div>
       </section>
 
-      {/* Tool */}
       <section id="forge" className="px-4 py-16">
         <ForgeForm />
       </section>
 
-      {/* Pricing */}
       <section className="px-4 py-16 bg-white border-t">
         <div className="max-w-4xl mx-auto text-center">
           <h2 className="text-3xl font-bold">Simple Pricing</h2>
