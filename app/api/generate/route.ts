@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { auth, clerkClient } from '@clerk/nextjs/server';
 import { SYSTEM_PROMPT, buildUserPrompt } from '@/lib/prompts';
 import { getUsage, incrementUsage, FREE_LIMIT, saveGeneration } from '@/lib/usage';
-import { sendReceiptEmail } from '@/lib/email';
+import { sendReceiptEmail, sendLimitWarningEmail } from '@/lib/email';
 import { trackEvent } from '@/lib/analytics';
 
 export async function POST(req: NextRequest) {
@@ -25,6 +25,7 @@ export async function POST(req: NextRequest) {
 
     if (!isPro && used >= FREE_LIMIT) {
       await trackEvent(userId, 'limit_reached');
+      if (email) sendLimitWarningEmail(email, 0).catch(() => {});
       return NextResponse.json({
         error: 'Free limit reached. Upgrade to Pro for unlimited generations.',
         upgrade: true
@@ -50,7 +51,14 @@ export async function POST(req: NextRequest) {
     const data = await response.json();
     const result = data.choices?.[0]?.message?.content || 'No response';
 
-    if (!isPro) await incrementUsage(userId);
+    if (!isPro) {
+      await incrementUsage(userId);
+      const remaining = FREE_LIMIT - used - 1;
+      if (email && remaining <= 1) {
+        sendLimitWarningEmail(email, remaining).catch(() => {});
+      }
+    }
+
     await saveGeneration(userId, idea, result);
     await trackEvent(userId, 'generation', { isPro, ideaLength: idea.length });
 

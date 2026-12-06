@@ -1,23 +1,18 @@
 # AI Tool Forge SaaS
 
-## Email Receipts (Resend)
-1. Create an account at resend.com
-2. Add `RESEND_API_KEY`
-3. Update the `from` address in `lib/email.ts` to a verified domain
+## Admin Analytics
+Visit `/admin`
 
-Emails sent:
+Access controlled by:
+- `ADMIN_EMAILS` env var (comma-separated), or
+- Clerk publicMetadata.role = "admin"
+
+Shows total generations, users, upgrades, limit hits, and recent events.
+
+## Email Types
 - Generation receipt
 - Pro welcome
+- Limit warning (when 1 or 0 left)
+- Weekly summary (function ready — call from a cron)
 
-## Analytics
-Events are stored in the `events` table:
-- generation
-- limit_reached
-- upgraded_to_pro
-
-## Empty States
-Dashboard shows a clear empty state with a CTA when there are no generations.
-
-## Setup
-See previous sections for Clerk, Supabase, Stripe.
-Run the updated `supabase/schema.sql`.
+Set `EMAIL_FROM` and `RESEND_API_KEY`.
